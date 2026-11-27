@@ -27,12 +27,20 @@ namespace PetaPoco.Providers
         /// <inheritdoc/>
         public override object MapParameterValue(object value)
         {
+            // MS Access 'Long' type is a 32-bit integer. Convert Int64 to Int32 where safe to avoid OLE DB conversion errors.
             if (value is long l)
-                return (decimal)l;
+            {
+                if (l <= int.MaxValue && l >= int.MinValue)
+                    return (int)l;
+            }
 
             if (value is ulong ul)
-                return (decimal)ul;
+            {
+                if (ul <= (ulong)int.MaxValue)
+                    return (int)ul;
+            }
 
+            // Let base handle other common conversions (eg: bool -> int)
             return base.MapParameterValue(value);
         }
 
