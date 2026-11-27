@@ -25,6 +25,26 @@ namespace PetaPoco.Providers
             => GetFactory("System.Data.OleDb.OleDbFactory, System.Data, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089");
 
         /// <inheritdoc/>
+        public override object MapParameterValue(object value)
+        {
+            // MS Access 'Long' type is a 32-bit integer. Convert Int64 to Int32 where safe to avoid OLE DB conversion errors.
+            if (value is long l)
+            {
+                if (l <= int.MaxValue && l >= int.MinValue)
+                    return (int)l;
+            }
+
+            if (value is ulong ul)
+            {
+                if (ul <= (ulong)int.MaxValue)
+                    return (int)ul;
+            }
+
+            // Let base handle other common conversions (eg: bool -> int)
+            return base.MapParameterValue(value);
+        }
+
+        /// <inheritdoc/>
         public override object ExecuteInsert(Database db, IDbCommand cmd, string primaryKeyName)
         {
             ExecuteNonQueryHelper(db, cmd);

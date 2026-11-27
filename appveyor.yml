@@ -10,7 +10,7 @@ image: Visual Studio 2022
 configuration: Release
 environment:
   NUGET_API_KEY:
-    secure: ZqmEpSdcRJCzQ+mPQpjdN9ayLmxCcs+N60TOyDc9O+hHSXTlD6YBzQbsNj2nLAgG
+    secure: q3PXM+sPsIafsbjXN/Mfid0mgsHq+hCC+yo4pZ4hTbPYeey1UspQCrTHba62wtKM
 build: off
 build_script:
 - ps: >-
