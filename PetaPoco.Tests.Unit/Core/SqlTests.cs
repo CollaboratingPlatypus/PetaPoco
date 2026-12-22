@@ -327,6 +327,38 @@ namespace PetaPoco.Tests.Unit.Core
         }
 
         [Fact]
+        public void Append_GivenSqlInstanceAlreadyAppended_ShouldNotModifyAppended()
+        {
+            var sql1 = new Sql("TEST 1");
+            var sql2 = new Sql("TEST 2");
+            var sql3 = new Sql("TEST 3");
+
+            var final = new Sql().Append(sql1).Append(sql2).Append(sql3);
+
+            final.SQL.ShouldBe("TEST 1\nTEST 2\nTEST 3");
+            sql1.SQL.ShouldBe("TEST 1");
+            sql2.SQL.ShouldBe("TEST 2");
+            sql3.SQL.ShouldBe("TEST 3");
+        }
+
+        [Fact]
+        public void Append_GivenSameSqlInstanceTwice_ShouldBeValid()
+        {
+            var sql1 = new Sql("TEST");
+            var final = new Sql().Append(sql1).Append(sql1);
+
+            final.SQL.ShouldBe("TEST\nTEST");
+        }
+
+        [Fact]
+        public void Append_GivenItself_ShouldThrowArgumentException()
+        {
+            var sql1 = new Sql("TEST");
+
+            Should.Throw<ArgumentException>(() => sql1.Append(sql1));
+        }
+
+        [Fact]
         [Description("Investigation of reported bug #106")]
         public void Sql_CacheShouldBeResetAfterAdditionalChanges_ShouldBeValid()
         {
