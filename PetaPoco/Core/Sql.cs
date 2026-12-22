@@ -11,7 +11,7 @@ namespace PetaPoco
     /// </summary>
     public class Sql
     {
-        private Sql _rhs;
+        private readonly List<Sql> _rhs = new List<Sql>();
         private string _sql;
         private string _sqlFinal;
         private object[] _args;
@@ -92,11 +92,12 @@ namespace PetaPoco
         /// <returns>This Sql builder instance, allowing for fluent style concatenation.</returns>
         public Sql Append(Sql sql)
         {
-            if (_rhs != null)
-                _rhs.Append(sql);
-            else
-                _rhs = sql;
+            if (sql == null)
+                throw new ArgumentNullException("sql");
+            if (sql == this)
+                throw new ArgumentException("Can't append a Sql instance to itself.", "sql");
 
+            _rhs.Add(sql);
             _sqlFinal = null;
             return this;
         }
@@ -141,8 +142,12 @@ namespace PetaPoco
             }
 
             // Now do rhs
-            if (_rhs != null)
-                _rhs.Build(sb, args, this);
+            var last = this;
+            foreach (var rhs in _rhs)
+            {
+                rhs.Build(sb, args, last);
+                last = rhs;
+            }
         }
 
         /// <summary>
